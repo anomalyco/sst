@@ -67,7 +67,7 @@
  * ```
  *
  *
- * The Retry function will read mesaages and send back to the queue to be retried with a backoff.
+ * The Retry function will read messages and send back to the queue to be retried with a backoff.
  *
  * ```ts title="src/retry.ts"
  * export const handler: SQSHandler = async (evt) => {

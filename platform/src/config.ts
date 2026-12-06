@@ -295,7 +295,7 @@ export interface App {
    *
    * @example
    *
-   * Watch all dictories except `*.egg-info`.
+   * Watch all directories except `*.egg-info`.
    * ```ts
    * {
    *   watch: {
@@ -1051,7 +1051,7 @@ export interface Config {
      * 4. The deploy is run based on the above config.
      *
      * This only applies only to git events. If you trigger a deploy through the Console, you
-     * are asked to sepcify the stage you want to deploy to. So in this case, it skips step 1
+     * are asked to specify the stage you want to deploy to. So in this case, it skips step 1
      * from above and does not call `autodeploy.target`.
      *
      * You can further configure Autodeploy through the `autodeploy` prop.
@@ -1142,7 +1142,7 @@ export interface Config {
        * :::
        *
        * This config only applies to git events. If you trigger a deploy through the Console,
-       * you are asked to sepcify the stage you want to deploy to. In this case, and
+       * you are asked to specify the stage you want to deploy to. In this case, and
        * when you redeploy a manual deploy, the `target` function is not called.
        *
        * By default, this is what the `target` function looks like:

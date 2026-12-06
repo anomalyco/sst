@@ -3,7 +3,7 @@ import { bus } from "sst/aws/bus";
 import { Resource } from "sst";
 import { testEvent } from "./event";
 
-// This function sends a message to the bus. This could be any other service which pugliches message to the bus.
+// This function sends a message to the bus. This could be any other service which publishes message to the bus.
 export const handler: LambdaFunctionURLHandler = async (evt) => {
   if (!evt.body) {
     return {
