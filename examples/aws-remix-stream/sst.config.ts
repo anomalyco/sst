@@ -15,7 +15,7 @@
  * });
  * ```
  *
- * Then uses the the `Suspense` and `Await` components to render the data.
+ * Then uses the `Suspense` and `Await` components to render the data.
  *
  * ```tsx title="app/routes/_index.tsx"
  * <Suspense fallback={<div>Loading...</div>}>

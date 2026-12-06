@@ -88,7 +88,7 @@ export type FunctionPermissionArgs = {
    */
   actions: string[];
   /**
-   * The resourcess specified using the [IAM ARN format](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html).
+   * The resources specified using the [IAM ARN format](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html).
    * @example
    * ```js
    * {
@@ -1160,7 +1160,7 @@ export interface FunctionArgs {
      * This needs the Docker daemon to be running.
      * :::
      *
-     * To use a custom Dockerfile, add one to the rooot of the uv workspace
+     * To use a custom Dockerfile, add one to the root of the uv workspace
      * of the function.
      *
      *
