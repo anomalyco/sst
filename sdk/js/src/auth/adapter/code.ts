@@ -68,7 +68,6 @@ export function CodeAdapter(config: {
         );
       }
       const compare = c.req.query("code");
-      console.log("comparing", code, "to", compare);
       if (code !== compare) {
         return ctx.forward(
           c,

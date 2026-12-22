@@ -59,7 +59,12 @@ func getProxyURL(isHTTPS bool) (*url.URL, error) {
 		return nil, nil
 	}
 
-	return url.Parse(proxyEnv)
+	proxyURL, err := url.Parse(proxyEnv)
+	if urlErr, ok := err.(*url.Error); ok {
+		// url.Error quotes the whole URL, password included
+		return nil, fmt.Errorf("invalid proxy URL: %w", urlErr.Err)
+	}
+	return proxyURL, err
 }
 
 func getHTTPClient() *http.Client {
@@ -73,7 +78,7 @@ func getHTTPClient() *http.Client {
 		return http.DefaultClient
 	}
 
-	log.Info("using proxy for HTTP requests", "proxy", proxyURL.String())
+	log.Info("using proxy for HTTP requests", "proxy", proxyURL.Redacted())
 	return &http.Client{
 		Transport: &http.Transport{
 			Proxy: http.ProxyURL(proxyURL),
@@ -155,7 +160,7 @@ func (c *Connection) connect(ctx context.Context) error {
 		log.Warn("failed to parse proxy URL", "err", err)
 	} else if proxyURL != nil {
 		dialer.Proxy = http.ProxyURL(proxyURL)
-		log.Info("using proxy for WebSocket connection", "proxy", proxyURL.String())
+		log.Info("using proxy for WebSocket connection", "proxy", proxyURL.Redacted())
 	}
 
 	conn, _, err := dialer.DialContext(ctx, "wss://"+c.realtimeEndpoint+"/event/realtime", nil)
