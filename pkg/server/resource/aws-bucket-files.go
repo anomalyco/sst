@@ -2,12 +2,14 @@ package resource
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"strings"
 	"sync"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/smithy-go"
 )
 
 type BucketFiles struct {
@@ -109,7 +111,17 @@ func (r *BucketFiles) Delete(input *DeleteInput[BucketFilesOutputs], output *int
 	}
 	s3Client := s3.NewFromConfig(cfg)
 
-	return r.purge(s3Client, input.Outs.BucketName, nil, input.Outs.Files)
+	return r.remove(s3Client, input.Outs.BucketName, input.Outs.Files)
+}
+
+func (r *BucketFiles) remove(client *s3.Client, bucketName string, files []BucketFile) error {
+	err := r.purge(client, bucketName, nil, files)
+	// the files are already gone if the bucket is
+	var apiErr smithy.APIError
+	if errors.As(err, &apiErr) && apiErr.ErrorCode() == "NoSuchBucket" {
+		return nil
+	}
+	return err
 }
 
 func (r *BucketFiles) upload(client *s3.Client, bucketName string, files []BucketFile, oldFiles []BucketFile) error {
