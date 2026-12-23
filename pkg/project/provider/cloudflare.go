@@ -320,7 +320,7 @@ func (c *CloudflareHome) listStages(app string) ([]string, error) {
 		Result   []r2Object `json:"result"`
 	}
 
-	path := "/accounts/" + c.provider.identifier.Identifier + "/r2/buckets/" + c.bootstrap.State + "/objects?prefix=" + filepath.Join("app", app)
+	path := "/accounts/" + c.provider.identifier.Identifier + "/r2/buckets/" + c.bootstrap.State + "/objects?prefix=" + filepath.Join("app", app) + "/"
 
 	data, err := makeRequestContext(c.provider.api, context.Background(), http.MethodGet, path, nil)
 

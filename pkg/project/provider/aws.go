@@ -911,7 +911,7 @@ func (a *AwsHome) listStages(app string) ([]string, error) {
 
 	data, err := s3Client.ListObjects(context.TODO(), &s3.ListObjectsInput{
 		Bucket: aws.String(bootstrap.State),
-		Prefix: aws.String(path.Join("app", app)),
+		Prefix: aws.String(path.Join("app", app) + "/"),
 	})
 
 	if err != nil {

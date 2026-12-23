@@ -360,7 +360,7 @@ func Info(backend Home) (util.KeyValuePairs[string], error) {
 
 func hasResources(backend Home, app, stage string) bool {
 	data, err := backend.getData("app", app, stage)
-	if err != nil {
+	if err != nil || data == nil {
 		return false
 	}
 
