@@ -467,7 +467,7 @@ func CmdMosaic(c *cli.Cli) error {
 							)
 						}
 						for range evt.Tunnels {
-							mono.AddProcess("tunnel", []string{currentExecutable, "tunnel", "--stage", p.App().Stage}, "", "Tunnel", true)
+							mono.AddProcess("tunnel", []string{currentExecutable, "tunnel", "--stage", p.App().Stage}, "", "Tunnel", true, "SST_LOG="+p.PathLog("tunnel"))
 						}
 						break
 					}
