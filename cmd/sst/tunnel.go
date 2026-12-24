@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"os/user"
+	"path/filepath"
 	"strings"
 
 	"github.com/sst/sst/v3/cmd/sst/cli"
@@ -124,7 +126,7 @@ var CmdTunnel = &cli.Command{
 			"SST_SKIP_LOCAL=true",
 			"SST_SKIP_DEPENDENCY_CHECK=true",
 			"SSH_PRIVATE_KEY="+tun.PrivateKey,
-			"SST_LOG="+strings.ReplaceAll(os.Getenv("SST_LOG"), ".log", "_sudo.log"),
+			"SST_LOG="+sudoLogPath(os.Getenv("SST_LOG")),
 		)
 		tunnelCmd.Stdout = os.Stdout
 		slog.Info("starting tunnel", "cmd", tunnelCmd.Args)
@@ -144,6 +146,11 @@ var CmdTunnel = &cli.Command{
 		stderr, _ := tunnelCmd.StderrPipe()
 		tunnelCmd.Start()
 		output, _ := io.ReadAll(stderr)
+		if len(bytes.TrimSpace(output)) > 0 && !strings.Contains(string(output), "password is required") {
+			// Surface failures from the root tunnel process (for example a
+			// crash at startup) instead of silently waiting forever.
+			fmt.Fprintln(os.Stderr, strings.TrimSpace(string(output)))
+		}
 		if strings.Contains(string(output), "password is required") {
 			return util.NewReadableError(nil, "Make sure you have installed the tunnel with `sudo sst tunnel install`")
 		}
@@ -258,4 +265,23 @@ var CmdTunnel = &cli.Command{
 			},
 		},
 	},
+}
+
+// sudoLogPath returns the log file path for the root tunnel process. When the
+// current process has no SST_LOG, an empty value would make the root process
+// fall back to a temp file named after the current second, which collides with
+// the temp log of this process. Use a unique path instead.
+func sudoLogPath(current string) string {
+	if current != "" {
+		return strings.ReplaceAll(current, ".log", "_sudo.log")
+	}
+	f, err := os.CreateTemp("", "sst-*-sudo.log")
+	if err != nil {
+		return filepath.Join(os.TempDir(), fmt.Sprintf("sst-%d-sudo.log", os.Getpid()))
+	}
+	name := f.Name()
+	f.Close()
+	// Remove the placeholder so the root process creates the file itself.
+	os.Remove(name)
+	return name
 }

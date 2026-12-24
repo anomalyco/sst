@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -16,17 +15,31 @@ import (
 	"github.com/sst/sst/v3/pkg/project"
 )
 
-var logFile = (func() *os.File {
-	tmpPath := flag.SST_LOG
-	if tmpPath == "" {
-		tmpPath = filepath.Join(os.TempDir(), fmt.Sprintf("sst-%s.log", time.Now().Format("2006-01-02-15-04-05")))
+var logFile = openLogFile(flag.SST_LOG)
+
+// openLogFile opens the file SST writes its logs to. When no explicit path is
+// given it creates a uniquely named file in the temp directory, so that two
+// sst processes started in the same second (for example "sst tunnel" and the
+// root "sst tunnel start" it launches through sudo) never share a log file.
+// If the log file cannot be created, logging falls back to a discarded file
+// instead of crashing the process.
+func openLogFile(path string) *os.File {
+	var logFile *os.File
+	var err error
+	if path == "" {
+		logFile, err = os.CreateTemp("", "sst-*.log")
+	} else {
+		logFile, err = os.Create(path)
 	}
-	logFile, err := os.Create(tmpPath)
 	if err != nil {
-		panic(err)
+		discard, discardErr := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
+		if discardErr != nil {
+			return nil
+		}
+		return discard
 	}
 	return logFile
-})()
+}
 
 func (c *Cli) Discover() (string, error) {
 	cfgPath := c.String("config")
